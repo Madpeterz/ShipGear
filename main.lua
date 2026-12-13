@@ -1,6 +1,6 @@
 -- ShipGear: tracks the equipment fitted to your ships (the game calls them "slaves").
 -- tracker.lua reads it from the game's ship equipment window and keeps the files in
--- ShipGear/.data; ui.lua shows it and saves a ship's target loadout. See README.md.
+-- ShipGear/.data; ui.lua shows it and saves a ship's target loadout. See DEVELOPMENT.md.
 -- bagmarks.lua labels the ship scrolls in the bag. diag.lua reports errors.
 local api = require("api")
 local diag = require("ShipGear/diag")

@@ -1,0 +1,6 @@
+# Per-player data written in game: ship loadouts, fleet state, window position
+.data/*
+!.data/.gitkeep
+# Errors written in game
+data/*
+!data/.gitkeep

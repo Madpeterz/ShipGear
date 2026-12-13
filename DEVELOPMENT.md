@@ -99,6 +99,7 @@ in `.data/` and errors in `data/` are not in the repository (`.gitignore`).
 
 ## History
 
+- 1.0.1: player-focused README; technical notes moved to DEVELOPMENT.md.
 - 1.0.0: first release. Probe and diagnostic code removed; only errors are kept, in
   `data/errors.dat`.
 - 0.5.10: small repair icon on the boat icon when any ship has destroyed parts.

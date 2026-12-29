@@ -104,6 +104,8 @@ in `.data/` and errors in `data/` are not in the repository (`.gitignore`).
 
 ## History
 
+- 1.0.2: fitted parts (sails, cannons) can no longer be saved as ships, which stopped
+  the equipment window from being read and hid destroyed parts.
 - 1.0.1: player-focused README; technical notes moved to DEVELOPMENT.md.
 - 1.0.0: first release. Probe and diagnostic code removed; only errors are kept, in
   `data/errors.dat`.

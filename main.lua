@@ -8,7 +8,7 @@ local diag = require("ShipGear/diag")
 local ShipGear = {
 	name = "ShipGear",
 	author = "Madpeter",
-	version = "1.0.1",
+	version = "1.0.2",
 	desc = "Tracks the equipment fitted to your ships"
 }
 

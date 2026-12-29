@@ -61,6 +61,11 @@ The window does not say which ship it shows. ShipGear takes, in order:
 3. **The ship's kind:** the window's `InitEquipment` number (4 for Itsaboat, 3 for
    Rowboat), when exactly one known ship has that kind.
 
+Fitted parts (sails, cannons) can be targeted as well and are also type `"slave"`,
+named `<item>: <grade>`. No name with a colon, and no name of an item in the equipment
+window or a ship's files, is ever a ship. They are treated as no ship targeted; entries that versions up
+to 1.0.1 saved for them are dropped from `index.dat` and `fleet.dat` on load.
+
 If none of these tells, nothing is saved. The same
 happens when another player's ship is targeted. If you target one of your ships and
 open another's equipment, the equipment is filed under the targeted ship.

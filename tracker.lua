@@ -173,6 +173,35 @@ local function readOwner()
 	return owner, text
 end
 
+-- A fitted part (sail, cannon...) can be targeted too, and is also type "slave". It must
+-- never become a ship. It is named "<item>: <grade>" ("Growling Zephyr Square Mainsail:
+-- Legendary"), so no name with a colon is a ship; in case a part is named as the plain
+-- item, neither is the name of any item in the equipment window or in a ship's files.
+local function hasItem(loadout, name)
+	if not loadout or type(loadout.slots) ~= "table" then return false end
+	for _, e in pairs(loadout.slots) do
+		if e.name == name then return true end
+	end
+	return false
+end
+
+local function isPart(name)
+	if string.find(name, ":", 1, true) then return true end
+	local w = getWindow()
+	local ew = w and w.equipWnd
+	if type(ew) == "table" and type(ew.slots) == "table" then
+		for _, widget in pairs(ew.slots) do
+			if type(widget) == "table" and type(widget.info) == "table" and widget.info.name == name then
+				return true
+			end
+		end
+	end
+	for _, s in pairs(ships) do
+		if hasItem(s.lst, name) or hasItem(s.tgr, name) then return true end
+	end
+	return false
+end
+
 -- The targeted slave's name and unit id, when it is the player's: nil for anything
 -- else, plus true when the target is another player's slave. A slave
 -- whose tooltip names another owner is not the player's; one whose tooltip has no
@@ -184,16 +213,36 @@ local function readTarget()
 	local me = getPlayerName()
 	local mine = owner == nil or me == nil or string.lower(owner) == string.lower(me)
 	if not mine then return nil, nil, true end
+	if isPart(name) then return nil end
 	return name, id
+end
+
+local function writeIndex()
+	local list = {}
+	for n in pairs(known) do list[n] = "yes" end
+	writeFile(INDEX_PATH, { ships = list })
 end
 
 -- Adds a ship to index.dat (once).
 local function register(name)
-	if known[name] then return end
+	if known[name] or isPart(name) then return end
 	known[name] = true
-	local list = {}
-	for n in pairs(known) do list[n] = "yes" end
-	writeFile(INDEX_PATH, { ships = list })
+	writeIndex()
+end
+
+-- Versions up to 1.0.1 could save a targeted part as a ship. Such an entry has the real
+-- ship's kind, so the ship could no longer be told by its kind. Returns the names dropped.
+local function dropParts()
+	local parts = {}
+	for name in pairs(known) do
+		if isPart(name) then table.insert(parts, name) end
+	end
+	for _, name in ipairs(parts) do
+		known[name] = nil
+		ships[name] = nil
+	end
+	if #parts > 0 then writeIndex() end
+	return parts
 end
 
 -- A ship's files, read from disk once per load.
@@ -310,7 +359,7 @@ end
 local notShips = {} -- slave name -> true when its equipment window showed no slots
 
 local function isShip(name)
-	if name == nil or notShips[name] then return false end
+	if name == nil or notShips[name] or isPart(name) then return false end
 	local s = ship(name)
 	if s.tgr then return true end
 	if not s.lst or type(s.lst.slots) ~= "table" then return false end
@@ -332,6 +381,7 @@ end
 -- holds that ship's slots; then a reading that cannot be told, or one with nothing
 -- fitted where something was (the slots cleared), is ignored. True when written.
 local function capture(w, name, closed)
+	if isPart(name) then return false end
 	local s = ship(name)
 	local loadout, why = readLoadout(w, name, s.lst or nil)
 	if loadout == nil then
@@ -570,6 +620,7 @@ function tracker.OnLoad()
 		end
 		for name in pairs(known) do ship(name) end
 	end
+	local parts = dropParts()
 	local fleet = readFile(FLEET_PATH)
 	if fleet ~= nil then
 		if type(fleet.scrolls) == "table" then
@@ -590,6 +641,13 @@ function tracker.OnLoad()
 		if type(fleet.state) == "table" then
 			for k, v in pairs(fleet.state) do spawn[tostring(k)] = tostring(v) end
 		end
+	end
+	if #parts > 0 then
+		for _, name in ipairs(parts) do
+			scrolls[name] = nil
+			spawn[name] = nil
+		end
+		saveFleet()
 	end
 	listen()
 	local w = getWindow()
@@ -681,6 +739,8 @@ function tracker.Update()
 	end
 	shown = isOpen
 	if isOpen and t - openedAt >= OPEN_DELAY_MS then
+		-- Opened with a part targeted that only the filled window shows to be one.
+		if bound ~= nil and isPart(bound) then bound, boundBy = nil, nil end
 		-- Untargeted: decided once the window has opened, when InitEquipment has run.
 		if boundBy == nil then
 			bound, boundBy = untargetedShip(t)
